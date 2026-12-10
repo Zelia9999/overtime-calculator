@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>加班試算編輯器 | Overtime Calculator</title>
+  <link id="app-favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolyline points='12 7 12 12 15.5 14'/%3E%3C/svg%3E">
   <style>
     :root {
       --bg-body: #f8fafc;
@@ -1859,6 +1860,474 @@
     .toast.show {
       display: inline-flex;
     }
+
+    /* 到達提醒設定控制列 */
+    .alert-config-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .alert-config-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .alert-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-pill {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch-pill input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background-color: var(--border-strong);
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .switch-pill input:checked + .switch-slider {
+      background-color: var(--emerald);
+    }
+
+    .switch-pill input:checked + .switch-slider::before {
+      transform: translateX(16px);
+    }
+
+    .alert-config-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .alert-style-select {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .alert-style-select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-preview-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid rgba(79, 70, 229, 0.28);
+      background-color: var(--primary-soft);
+      color: var(--primary-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preview-alert:hover {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 桌面通知與最外層置頂懸浮窗 */
+    .notify-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.74rem;
+    }
+
+    .notify-status-pill {
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .notify-status-pill.granted {
+      background-color: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .notify-status-pill.default {
+      background-color: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .notify-status-pill.denied {
+      background-color: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .notify-hint {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .pip-launch-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.74rem;
+    }
+
+    .btn-pip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid rgba(2, 132, 199, 0.35);
+      background-color: var(--sky-soft);
+      color: var(--sky);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-pip-toggle:hover {
+      background-color: var(--sky);
+      color: #ffffff;
+    }
+
+    .btn-pip-toggle.active {
+      background-color: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    /* 到達下班提醒彈窗容器與 4 種推薦樣式 */
+    .leave-alert-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background-color: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      animation: alertFadeIn 0.2s ease-out;
+    }
+
+    .leave-alert-overlay.show {
+      display: flex;
+    }
+
+    /* 樣式 4：角落浮動卡片（不遮擋主畫面操作） */
+    .leave-alert-overlay.style-floating {
+      align-items: flex-end;
+      justify-content: flex-end;
+      background-color: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      pointer-events: none;
+      padding: 20px;
+    }
+
+    .leave-alert-modal {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      overflow: hidden;
+      pointer-events: auto;
+      position: relative;
+      animation: alertPopUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes alertFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes alertPopUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); }
+      70% { box-shadow: 0 0 0 14px rgba(5, 150, 105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+
+    /* 1. 極光毛玻璃樣式 (glass) */
+    .leave-alert-modal.style-glass {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 24px 48px -12px rgba(79, 70, 229, 0.28), 0 0 0 1px rgba(79, 70, 229, 0.14);
+      padding: 24px;
+      text-align: center;
+    }
+
+    html[data-theme="dark"] .leave-alert-modal.style-glass {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(148, 163, 184, 0.22);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(99, 102, 241, 0.35);
+    }
+
+    .glass-halo-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981 0%, #4f46e5 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseRing 2s infinite;
+    }
+
+    /* 2. 活力漸層慶祝樣式 (vibrant) */
+    .leave-alert-modal.style-vibrant {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+    }
+
+    .vibrant-banner {
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 52%, #10b981 100%);
+      color: #ffffff;
+      padding: 22px 24px 18px;
+      text-align: center;
+      position: relative;
+    }
+
+    .vibrant-emoji-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      margin-bottom: 10px;
+      font-size: 1.6rem;
+    }
+
+    .vibrant-body {
+      padding: 20px 24px 22px;
+      text-align: center;
+    }
+
+    /* 3. 高對比醒目警示樣式 (alert) */
+    .leave-alert-modal.style-alert {
+      background-color: var(--bg-card);
+      border: 2px solid var(--emerald);
+      box-shadow: 0 25px 50px -12px rgba(5, 150, 105, 0.3);
+      padding: 22px 24px;
+    }
+
+    .alert-accent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .alert-tag-high {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: var(--emerald);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .alert-big-time {
+      font-size: 2.6rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--emerald);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    /* 4. 角落浮動卡片樣式 (floating) */
+    .leave-alert-modal.style-floating {
+      max-width: 375px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.28), inset 5px 0 0 var(--emerald);
+      padding: 16px 18px;
+      border-radius: 14px;
+    }
+
+    html[data-theme="dark"] .leave-alert-modal.style-floating {
+      box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.65), inset 5px 0 0 var(--emerald);
+    }
+
+    .modal-title-lg {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .modal-sub-text {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+
+    .modal-info-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .modal-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-modal-primary {
+      flex: 1 1 130px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: none;
+      background-color: var(--emerald);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-modal-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-modal-snooze {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-muted);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-modal-snooze:hover {
+      background-color: var(--border-color);
+    }
+
+    .modal-preview-switcher {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .modal-style-pill {
+      padding: 3px 8px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-muted);
+      color: var(--text-sub);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-style-pill.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
@@ -2362,6 +2831,64 @@
               </div>
             </div>
 
+            <!-- 到達彈窗提醒開關、樣式、系統桌面通知與最外層懸浮窗 -->
+            <div class="alert-config-bar">
+              <div class="alert-config-top">
+                <label class="alert-switch-wrap" title="到達目標下班時間時自動跳出彈窗提醒">
+                  <span class="switch-pill">
+                    <input type="checkbox" id="leave-alert-enabled" onchange="onLeaveAlertConfigChange()">
+                    <span class="switch-slider"></span>
+                  </span>
+                  <span>到達時間彈窗提醒</span>
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.74rem; color:var(--text-sub); cursor:pointer;">
+                  <input type="checkbox" id="leave-alert-sound" onchange="onLeaveAlertConfigChange()" style="accent-color:var(--primary);">
+                  <span>提示音</span>
+                </label>
+              </div>
+              <div class="alert-config-options">
+                <div style="display:inline-flex; align-items:center; gap:6px;">
+                  <label for="leave-alert-style" style="font-size:0.74rem; font-weight:600; color:var(--text-sub);">彈窗樣式：</label>
+                  <select id="leave-alert-style" class="alert-style-select" onchange="onLeaveAlertConfigChange()">
+                    <option value="glass">極光毛玻璃</option>
+                    <option value="vibrant">活力漸層慶祝</option>
+                    <option value="alert">高對比醒目提醒</option>
+                    <option value="floating">角落浮動卡片</option>
+                  </select>
+                </div>
+                <button type="button" class="btn-preview-alert" onclick="previewLeaveAlertModal()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <span>預覽樣式</span>
+                </button>
+              </div>
+              <div class="notify-row">
+                <label style="display:inline-flex; align-items:center; gap:6px; font-weight:600; color:var(--text-sub); cursor:pointer;">
+                  <input type="checkbox" id="desktop-notify-enabled" onchange="onDesktopNotifyToggle()" style="accent-color:var(--emerald);">
+                  <span>切分頁系統桌面通知</span>
+                </label>
+                <div style="display:inline-flex; align-items:center; gap:6px;">
+                  <span id="desktop-notify-status" class="notify-status-pill default">尚未授權</span>
+                  <button type="button" id="btn-request-notify" class="link-btn" onclick="requestDesktopNotifyPermission()">允許通知</button>
+                </div>
+              </div>
+              <div id="desktop-notify-hint" class="notify-hint">
+                允許通知後，即使切到別的分頁或縮小瀏覽器，仍會跳出電腦桌面通知＋提示音＋分頁標題與圖示閃爍。
+              </div>
+              <div class="pip-launch-row">
+                <span style="color:var(--text-sub); font-weight:600;">最外層懸浮窗（跨分頁／軟體置頂）</span>
+                <button type="button" id="btn-pip-toggle" class="btn-pip-toggle" onclick="toggleAlwaysOnTopPip()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <rect x="11" y="10" width="9" height="8" rx="1"></rect>
+                  </svg>
+                  <span id="pip-toggle-label">開啟置頂懸浮窗</span>
+                </button>
+              </div>
+            </div>
+
             <!-- 目前已累積時間卡片 -->
             <div id="accumulated-card" class="accumulated-card"></div>
 
@@ -2409,6 +2936,11 @@
     <span id="toast-message">已複製到剪貼簿</span>
   </div>
 
+  <!-- 到達下班時間提醒彈窗 -->
+  <div id="leave-alert-overlay" class="leave-alert-overlay" role="dialog" aria-modal="true" aria-labelledby="leave-alert-title" onclick="onOverlayClick(event)">
+    <div id="leave-alert-modal" class="leave-alert-modal"></div>
+  </div>
+
   <script>
     const DEFAULT_RULES = {
       workHours: 9.0,
@@ -2451,6 +2983,10 @@
       preOtEnabled: true,
       preOtHours: 3.0,
       preOtCollapsed: false,
+      leaveAlertEnabled: true,
+      leaveAlertStyle: 'glass',
+      leaveAlertSound: true,
+      desktopNotifyEnabled: false,
       layout: {
         leftOrder: [...DEFAULT_LAYOUT.leftOrder],
         rightOrder: [...DEFAULT_LAYOUT.rightOrder],
@@ -2583,6 +3119,7 @@
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyTheme();
       saveState();
+      syncPipWindowContent();
     }
 
     function applyFontSize() {
@@ -2652,6 +3189,7 @@
       document.getElementById('arrival-time-native').value = timeStr;
       addRecentTime(timeStr);
       syncTargetWithCurrentMode();
+      resetAlertRuntime();
       saveState();
       renderAll();
       if (showFeedback) {
@@ -2983,6 +3521,7 @@
       state.highlightedOt = otKey;
       state.targetMode = 'ot';
       syncTargetWithCurrentMode();
+      resetAlertRuntime();
       saveState();
       renderSummaryAndTable();
       renderCountdown();
@@ -2992,6 +3531,7 @@
       state.targetMode = 'normal';
       state.highlightedOt = null;
       syncTargetWithCurrentMode();
+      resetAlertRuntime();
       saveState();
       renderSummaryAndTable();
       renderCountdown();
@@ -3003,12 +3543,770 @@
       state.targetMode = 'manual';
       state.highlightedOt = null;
       state.targetLeaveTime = val;
+      resetAlertRuntime();
       saveState();
       renderSummaryAndTable();
       renderCountdown();
     }
 
+    // ==========================================
+    // 到達提醒彈窗、音效、系統桌面通知、Favicon 閃爍與置頂懸浮窗
+    // ==========================================
+    const BASE_PAGE_TITLE = '加班試算編輯器 | Overtime Calculator';
+    const NORMAL_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolyline points='12 7 12 12 15.5 14'/%3E%3C/svg%3E";
+    const ALERT_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23e11d48'/%3E%3Cpath d='M12 6v6l4 2' stroke='%23ffffff' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E";
+
     let lastCheckedMinute = -1;
+    let prevRemainingSecs = null;
+    let dismissedAlertKey = null;
+    let alertSnoozeUntil = null;
+    let isAlertModalOpen = false;
+    let isAlertPreviewMode = false;
+    let titleBlinkTimer = null;
+    let sharedAudioCtx = null;
+    let activeDesktopNotification = null;
+    let docPipWindow = null;
+    let fallbackPipVideo = null;
+    let fallbackPipCanvas = null;
+    let lastPipData = null;
+
+    function resetAlertRuntime() {
+      prevRemainingSecs = null;
+      dismissedAlertKey = null;
+      alertSnoozeUntil = null;
+    }
+
+    function unlockAudioContext() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function playChimeSound() {
+      if (!state.leaveAlertSound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        const runNotes = () => {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const base = sharedAudioCtx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = sharedAudioCtx.createOscillator();
+            const gain = sharedAudioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, base + idx * 0.09);
+            gain.gain.setValueAtTime(0.001, base + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.11, base + idx * 0.09 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, base + idx * 0.09 + 0.42);
+            osc.connect(gain);
+            gain.connect(sharedAudioCtx.destination);
+            osc.start(base + idx * 0.09);
+            osc.stop(base + idx * 0.09 + 0.45);
+          });
+        };
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().then(runNotes).catch(() => {});
+        } else {
+          runNotes();
+        }
+      } catch (e) {}
+    }
+
+    function setFavicon(href) {
+      const link = document.getElementById('app-favicon');
+      if (link) link.href = href;
+    }
+
+    function startTitleBlink() {
+      stopTitleBlink();
+      let flag = false;
+      titleBlinkTimer = setInterval(() => {
+        flag = !flag;
+        document.title = flag ? '⏰ 時間到！可以下班囉！' : BASE_PAGE_TITLE;
+        setFavicon(flag ? ALERT_FAVICON : NORMAL_FAVICON);
+      }, 900);
+    }
+
+    function stopTitleBlink() {
+      if (titleBlinkTimer) {
+        clearInterval(titleBlinkTimer);
+        titleBlinkTimer = null;
+      }
+      document.title = BASE_PAGE_TITLE;
+      setFavicon(NORMAL_FAVICON);
+    }
+
+    function updateDesktopNotifyUI() {
+      const chk = document.getElementById('desktop-notify-enabled');
+      const statusEl = document.getElementById('desktop-notify-status');
+      const btnReq = document.getElementById('btn-request-notify');
+      const hintEl = document.getElementById('desktop-notify-hint');
+      if (!chk || !statusEl || !btnReq) return;
+
+      if (typeof Notification === 'undefined') {
+        chk.checked = false;
+        chk.disabled = true;
+        statusEl.className = 'notify-status-pill denied';
+        statusEl.textContent = '瀏覽器不支援';
+        btnReq.style.display = 'none';
+        return;
+      }
+
+      const perm = Notification.permission;
+      chk.checked = !!state.desktopNotifyEnabled && perm === 'granted';
+
+      if (perm === 'granted') {
+        statusEl.className = 'notify-status-pill granted';
+        statusEl.textContent = chk.checked ? '✓ 已啟用' : '已授權（未勾選）';
+        btnReq.style.display = 'none';
+      } else if (perm === 'denied') {
+        statusEl.className = 'notify-status-pill denied';
+        statusEl.textContent = '已被瀏覽器封鎖';
+        btnReq.style.display = 'none';
+        if (hintEl) {
+          hintEl.textContent = '通知權限已被封鎖（內嵌預覽視窗常見限制）；請改用右上角「開啟置頂懸浮窗」或匯出 HTML 本機開啟。';
+        }
+      } else {
+        statusEl.className = 'notify-status-pill default';
+        statusEl.textContent = '尚未授權';
+        btnReq.style.display = 'inline';
+      }
+    }
+
+    async function requestDesktopNotifyPermission() {
+      unlockAudioContext();
+      if (typeof Notification === 'undefined') {
+        showToast('此瀏覽器不支援系統桌面通知');
+        return;
+      }
+      try {
+        const result = await Notification.requestPermission();
+        if (result === 'granted') {
+          state.desktopNotifyEnabled = true;
+          saveState();
+          showToast('已開啟切分頁系統桌面通知！');
+        } else if (result === 'denied') {
+          state.desktopNotifyEnabled = false;
+          saveState();
+          showToast('系統通知權限未允許，可改用置頂懸浮窗');
+        }
+      } catch (e) {
+        showToast('目前預覽視窗限制通知權限，請匯出 HTML 本機開啟');
+      }
+      updateDesktopNotifyUI();
+    }
+
+    function onDesktopNotifyToggle() {
+      unlockAudioContext();
+      const chk = document.getElementById('desktop-notify-enabled');
+      if (!chk) return;
+      if (chk.checked) {
+        if (typeof Notification === 'undefined') {
+          chk.checked = false;
+          showToast('此瀏覽器不支援系統桌面通知');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          state.desktopNotifyEnabled = true;
+          saveState();
+          updateDesktopNotifyUI();
+          showToast('已啟用切分頁系統桌面通知');
+        } else {
+          chk.checked = false;
+          requestDesktopNotifyPermission();
+        }
+      } else {
+        state.desktopNotifyEnabled = false;
+        saveState();
+        updateDesktopNotifyUI();
+      }
+    }
+
+    function closeActiveDesktopNotification() {
+      if (activeDesktopNotification) {
+        try { activeDesktopNotification.close(); } catch (e) {}
+        activeDesktopNotification = null;
+      }
+    }
+
+    function showDesktopNotification(isPreview) {
+      if (!state.desktopNotifyEnabled) return;
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      try {
+        closeActiveDesktopNotification();
+        const targetTime = state.targetLeaveTime || '18:30';
+        let modeLabel = '目標下班時間';
+        if (state.targetMode === 'normal') modeLabel = '正常下班時間';
+        else if (state.targetMode === 'ot' && state.highlightedOt) modeLabel = `加班 ${state.highlightedOt} 小時`;
+
+        const title = isPreview
+          ? `【預覽】⏰ 下班時間到啦！(${targetTime})`
+          : `⏰ 下班時間到啦！(${targetTime})`;
+        const body = `${modeLabel}｜上班 ${state.arrivalTime}，別忘記打卡下班喔！`;
+
+        activeDesktopNotification = new Notification(title, {
+          body,
+          requireInteraction: true,
+          tag: 'overtime-leave-alert'
+        });
+        activeDesktopNotification.onclick = () => {
+          try { window.focus(); } catch (e) {}
+          closeActiveDesktopNotification();
+        };
+      } catch (e) {}
+    }
+
+    function syncAlertControls() {
+      const enabledEl = document.getElementById('leave-alert-enabled');
+      const soundEl = document.getElementById('leave-alert-sound');
+      const styleEl = document.getElementById('leave-alert-style');
+      if (enabledEl) enabledEl.checked = !!state.leaveAlertEnabled;
+      if (soundEl) soundEl.checked = !!state.leaveAlertSound;
+      if (styleEl) styleEl.value = state.leaveAlertStyle || 'glass';
+      updateDesktopNotifyUI();
+      updatePipButtonUI();
+    }
+
+    function onLeaveAlertConfigChange() {
+      unlockAudioContext();
+      const enabledEl = document.getElementById('leave-alert-enabled');
+      const soundEl = document.getElementById('leave-alert-sound');
+      const styleEl = document.getElementById('leave-alert-style');
+      state.leaveAlertEnabled = enabledEl ? enabledEl.checked : true;
+      state.leaveAlertSound = soundEl ? soundEl.checked : true;
+      state.leaveAlertStyle = styleEl ? styleEl.value : 'glass';
+      saveState();
+      if (isAlertModalOpen) {
+        renderLeaveAlertModal();
+      }
+      syncPipWindowContent();
+    }
+
+    function switchAlertStyleInModal(styleName) {
+      state.leaveAlertStyle = styleName;
+      syncAlertControls();
+      saveState();
+      renderLeaveAlertModal();
+      syncPipWindowContent();
+    }
+
+    function previewLeaveAlertModal() {
+      unlockAudioContext();
+      isAlertPreviewMode = true;
+      isAlertModalOpen = true;
+      playChimeSound();
+      showDesktopNotification(true);
+      renderLeaveAlertModal();
+      syncPipWindowContent();
+    }
+
+    function triggerLeaveAlertModal() {
+      isAlertPreviewMode = false;
+      isAlertModalOpen = true;
+      playChimeSound();
+      showDesktopNotification(false);
+      startTitleBlink();
+      renderLeaveAlertModal();
+      syncPipWindowContent();
+    }
+
+    function dismissLeaveAlertModal() {
+      const todayKey = `${new Date().toDateString()}_${state.targetLeaveTime}_${state.targetMode}`;
+      if (!isAlertPreviewMode) {
+        dismissedAlertKey = todayKey;
+      }
+      alertSnoozeUntil = null;
+      isAlertModalOpen = false;
+      isAlertPreviewMode = false;
+      stopTitleBlink();
+      closeActiveDesktopNotification();
+      const overlay = document.getElementById('leave-alert-overlay');
+      if (overlay) overlay.classList.remove('show');
+      syncPipWindowContent();
+    }
+
+    function snoozeLeaveAlert(minutes) {
+      alertSnoozeUntil = Date.now() + minutes * 60 * 1000;
+      isAlertModalOpen = false;
+      isAlertPreviewMode = false;
+      stopTitleBlink();
+      closeActiveDesktopNotification();
+      const overlay = document.getElementById('leave-alert-overlay');
+      if (overlay) overlay.classList.remove('show');
+      showToast(`已設定 ${minutes} 分鐘後再次提醒`);
+      syncPipWindowContent();
+    }
+
+    // ==========================================
+    // 最外層置頂懸浮小窗 (Document PiP + Canvas Video PiP 備援)
+    // ==========================================
+    function updatePipButtonUI() {
+      const btn = document.getElementById('btn-pip-toggle');
+      const label = document.getElementById('pip-toggle-label');
+      if (!btn || !label) return;
+      const isDocPipOpen = !!(docPipWindow && !docPipWindow.closed);
+      const isVideoPipOpen = !!(document.pictureInPictureElement);
+      const isOpen = isDocPipOpen || isVideoPipOpen;
+      btn.classList.toggle('active', isOpen);
+      label.textContent = isOpen ? '✓ 置頂懸浮中（點擊關閉）' : '開啟置頂懸浮窗';
+    }
+
+    function getPipStylesheetText() {
+      return `
+        :root {
+          --bg-body: #f8fafc; --bg-card: #ffffff; --bg-muted: #f1f5f9;
+          --text-main: #0f172a; --text-sub: #475569; --text-muted: #94a3b8;
+          --border-color: #e2e8f0; --border-strong: #cbd5e1;
+          --primary: #4f46e5; --primary-soft: #eef2ff; --primary-text: #4338ca;
+          --emerald: #059669; --emerald-soft: #d1fae5; --sky: #0284c7;
+        }
+        html[data-theme="dark"] {
+          --bg-body: #020617; --bg-card: #0f172a; --bg-muted: #1e293b;
+          --text-main: #f8fafc; --text-sub: #cbd5e1; --text-muted: #64748b;
+          --border-color: #1e293b; --border-strong: #334155;
+          --primary: #6366f1; --primary-soft: rgba(79,70,229,0.22); --primary-text: #a5b4fc;
+          --emerald: #34d399; --emerald-soft: rgba(5,150,105,0.2); --sky: #38bdf8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+          font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+          background: var(--bg-body); color: var(--text-main);
+          min-height: 100vh; display: flex; align-items: stretch; justify-content: center;
+          padding: 12px; -webkit-font-smoothing: antialiased;
+        }
+        #pip-root { width: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+        .pip-card {
+          background: var(--bg-card); border: 1px solid var(--border-color);
+          border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column;
+          justify-content: space-between; gap: 10px; flex: 1;
+          box-shadow: 0 8px 20px -4px rgba(15,23,42,0.12);
+        }
+        .pip-card.alert-vibrant {
+          padding: 0; overflow: hidden; border-color: var(--emerald);
+        }
+        .pip-vibrant-top {
+          background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 52%, #10b981 100%);
+          color: #ffffff; padding: 14px 16px; text-align: center;
+        }
+        .pip-vibrant-body { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+        .pip-card.alert-high { border: 2px solid var(--emerald); }
+        .pip-card.alert-glass {
+          background: linear-gradient(145deg, rgba(79,70,229,0.08), rgba(16,185,129,0.08)), var(--bg-card);
+          border: 1.5px solid rgba(79,70,229,0.35);
+        }
+        .pip-card.alert-floating { border-left: 5px solid var(--emerald); }
+        .pip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .pip-pill {
+          display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px;
+          border-radius: 9999px; font-size: 11px; font-weight: 700;
+          background: var(--primary-soft); color: var(--primary-text);
+        }
+        .pip-pill.done { background: var(--emerald-soft); color: var(--emerald); }
+        .pip-time {
+          font-size: 28px; font-weight: 800; color: var(--primary-text);
+          font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.15;
+        }
+        .pip-time.done { color: var(--emerald); font-size: 22px; }
+        .pip-bar-track {
+          width: 100%; height: 7px; border-radius: 9999px;
+          background: var(--bg-muted); overflow: hidden;
+        }
+        .pip-bar-fill {
+          height: 100%; background: var(--primary); border-radius: 9999px;
+          transition: width 0.35s ease;
+        }
+        .pip-bar-fill.done { background: var(--emerald); }
+        .pip-meta {
+          display: flex; justify-content: space-between; font-size: 11px; color: var(--text-sub);
+          font-variant-numeric: tabular-nums;
+        }
+        .pip-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .pip-btn-main {
+          flex: 1; padding: 7px 10px; border: none; border-radius: 8px;
+          background: var(--emerald); color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .pip-btn-sub {
+          padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 8px;
+          background: var(--bg-muted); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .pip-btn-focus {
+          padding: 3px 8px; border: 1px solid var(--border-color); border-radius: 6px;
+          background: var(--bg-muted); color: var(--text-sub); font-size: 11px; font-weight: 600; cursor: pointer;
+        }
+      `;
+    }
+
+    async function toggleAlwaysOnTopPip() {
+      unlockAudioContext();
+
+      if (docPipWindow && !docPipWindow.closed) {
+        docPipWindow.close();
+        docPipWindow = null;
+        updatePipButtonUI();
+        return;
+      }
+
+      if (document.pictureInPictureElement) {
+        try {
+          await document.exitPictureInPicture();
+        } catch (e) {}
+        updatePipButtonUI();
+        return;
+      }
+
+      if ('documentPictureInPicture' in window) {
+        try {
+          const pipWin = await window.documentPictureInPicture.requestWindow({
+            width: 370,
+            height: 230
+          });
+          docPipWindow = pipWin;
+          const styleEl = pipWin.document.createElement('style');
+          styleEl.textContent = getPipStylesheetText();
+          pipWin.document.head.appendChild(styleEl);
+
+          const root = pipWin.document.createElement('div');
+          root.id = 'pip-root';
+          pipWin.document.body.appendChild(root);
+
+          pipWin.addEventListener('pagehide', () => {
+            docPipWindow = null;
+            updatePipButtonUI();
+          });
+
+          updatePipButtonUI();
+          syncPipWindowContent();
+          showToast('已開啟最外層置頂懸浮窗！切去別頁也會顯示在最上層');
+          return;
+        } catch (err) {
+          if (window.self !== window.top) {
+            showToast('預覽視窗受限無法開啟置頂窗，請匯出 HTML 本機開啟即可使用');
+            return;
+          }
+        }
+      }
+
+      if (HTMLVideoElement.prototype.requestPictureInPicture) {
+        await startCanvasVideoPip();
+      } else {
+        showToast('目前瀏覽器不支援置頂懸浮窗，請改用 Chrome / Edge 或開啟系統桌面通知');
+      }
+    }
+
+    async function startCanvasVideoPip() {
+      try {
+        if (!fallbackPipCanvas) {
+          fallbackPipCanvas = document.createElement('canvas');
+          fallbackPipCanvas.width = 400;
+          fallbackPipCanvas.height = 190;
+        }
+        if (!fallbackPipVideo) {
+          fallbackPipVideo = document.createElement('video');
+          fallbackPipVideo.muted = true;
+          fallbackPipVideo.playsInline = true;
+          fallbackPipVideo.style.display = 'none';
+          document.body.appendChild(fallbackPipVideo);
+          fallbackPipVideo.addEventListener('leavepictureinpicture', () => {
+            updatePipButtonUI();
+          });
+        }
+        drawCanvasPipFrame();
+        if (!fallbackPipVideo.srcObject) {
+          fallbackPipVideo.srcObject = fallbackPipCanvas.captureStream(2);
+        }
+        await fallbackPipVideo.play();
+        await fallbackPipVideo.requestPictureInPicture();
+        updatePipButtonUI();
+        showToast('已開啟置頂懸浮計時窗！');
+      } catch (e) {
+        showToast('目前環境無法啟動置頂懸浮窗，建議匯出 HTML 本機開啟');
+      }
+    }
+
+    function drawCanvasPipFrame() {
+      if (!fallbackPipCanvas || !document.pictureInPictureElement || !lastPipData) return;
+      const ctx = fallbackPipCanvas.getContext('2d');
+      if (!ctx) return;
+      const w = fallbackPipCanvas.width;
+      const h = fallbackPipCanvas.height;
+      const isDark = state.theme === 'dark';
+      const { targetTime, modeLabel, remainingSecs, progressPct, isDone } = lastPipData;
+
+      ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = (isAlertModalOpen || isDone) ? '#059669' : '#4f46e5';
+      ctx.fillRect(0, 0, w, 10);
+
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#475569';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(`${modeLabel} · 目標 ${targetTime}`, 22, 46);
+
+      if (isAlertModalOpen || isDone) {
+        ctx.fillStyle = '#059669';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText('⏰ 下班時間到啦！', 22, 104);
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = '16px sans-serif';
+        ctx.fillText(`已超過 ${formatDuration(Math.abs(remainingSecs))}`, 22, 142);
+      } else {
+        ctx.fillStyle = isDark ? '#a5b4fc' : '#4f46e5';
+        ctx.font = 'bold 36px sans-serif';
+        ctx.fillText(formatDuration(remainingSecs), 22, 108);
+        ctx.fillStyle = isDark ? '#334155' : '#e2e8f0';
+        ctx.fillRect(22, 140, w - 44, 12);
+        ctx.fillStyle = '#4f46e5';
+        ctx.fillRect(22, 140, Math.round(((w - 44) * progressPct) / 100), 12);
+      }
+    }
+
+    function syncPipWindowContent() {
+      if (document.pictureInPictureElement) {
+        drawCanvasPipFrame();
+      }
+      if (!docPipWindow || docPipWindow.closed || !lastPipData) return;
+
+      const root = docPipWindow.document.getElementById('pip-root');
+      if (!root) return;
+      docPipWindow.document.documentElement.setAttribute('data-theme', state.theme);
+
+      const { targetTime, arrivalTime, modeLabel, remainingSecs, progressPct, isDone } = lastPipData;
+      const showAlertView = isAlertModalOpen;
+      const style = state.leaveAlertStyle || 'glass';
+
+      if (showAlertView) {
+        if (style === 'vibrant') {
+          root.innerHTML = `
+            <div class="pip-card alert-vibrant">
+              <div class="pip-vibrant-top">
+                <div style="font-size:16px; font-weight:800;">🎉 辛苦了，可以下班啦！</div>
+                <div style="font-size:12px; opacity:0.9; margin-top:2px;">${modeLabel} · 目標 ${targetTime}</div>
+              </div>
+              <div class="pip-vibrant-body">
+                <div class="pip-meta"><span>上班 ${arrivalTime}</span><span>${isAlertPreviewMode ? '樣式預覽' : '時間到提醒'}</span></div>
+                <div class="pip-actions">
+                  <button type="button" class="pip-btn-main" id="pip-btn-dismiss">${isAlertPreviewMode ? '關閉預覽' : '我知道了，準備下班'}</button>
+                  <button type="button" class="pip-btn-sub" id="pip-btn-snooze">5 分後</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const cardClass = style === 'alert' ? 'alert-high' : style === 'floating' ? 'alert-floating' : 'alert-glass';
+          root.innerHTML = `
+            <div class="pip-card ${cardClass}">
+              <div class="pip-head">
+                <span class="pip-pill done">⏰ 下班時間到啦！</span>
+                <button type="button" class="pip-btn-focus" id="pip-btn-focus">回到主視窗</button>
+              </div>
+              <div>
+                <div class="pip-time done">${targetTime} · ${modeLabel}</div>
+                <div style="font-size:12px; color:var(--text-sub); margin-top:4px;">上班 ${arrivalTime}，別忘記打卡下班喔！</div>
+              </div>
+              <div class="pip-actions">
+                <button type="button" class="pip-btn-main" id="pip-btn-dismiss">${isAlertPreviewMode ? '關閉預覽' : '我知道了'}</button>
+                <button type="button" class="pip-btn-sub" id="pip-btn-snooze">5 分後再提醒</button>
+              </div>
+            </div>
+          `;
+        }
+        const btnDismiss = docPipWindow.document.getElementById('pip-btn-dismiss');
+        const btnSnooze = docPipWindow.document.getElementById('pip-btn-snooze');
+        const btnFocus = docPipWindow.document.getElementById('pip-btn-focus');
+        if (btnDismiss) btnDismiss.onclick = () => dismissLeaveAlertModal();
+        if (btnSnooze) btnSnooze.onclick = () => snoozeLeaveAlert(5);
+        if (btnFocus) btnFocus.onclick = () => { try { window.focus(); } catch (e) {} };
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="pip-card">
+          <div class="pip-head">
+            <span class="pip-pill ${isDone ? 'done' : ''}">${modeLabel} (${targetTime})</span>
+            <button type="button" class="pip-btn-focus" id="pip-btn-focus">回主視窗</button>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--text-sub); margin-bottom:2px;">${isDone ? '狀態' : '距離下班還需待'}</div>
+            <div class="pip-time ${isDone ? 'done' : ''}">
+              ${isDone ? `✓ 已達可下班時間` : formatDuration(remainingSecs)}
+            </div>
+            ${isDone ? `<div style="font-size:11px; color:var(--text-sub); margin-top:2px;">已超過 ${formatDuration(Math.abs(remainingSecs))}</div>` : ''}
+          </div>
+          <div>
+            <div class="pip-bar-track"><div class="pip-bar-fill ${isDone ? 'done' : ''}" style="width:${progressPct}%;"></div></div>
+            <div class="pip-meta" style="margin-top:5px;">
+              <span>上班 ${arrivalTime}</span>
+              <span>進度 ${progressPct}%</span>
+            </div>
+          </div>
+        </div>
+      `;
+      const btnFocus = docPipWindow.document.getElementById('pip-btn-focus');
+      if (btnFocus) btnFocus.onclick = () => { try { window.focus(); } catch (e) {} };
+    }
+
+    function onOverlayClick(e) {
+      if (e.target && e.target.id === 'leave-alert-overlay') {
+        dismissLeaveAlertModal();
+      }
+    }
+
+    function renderLeaveAlertModal() {
+      const overlay = document.getElementById('leave-alert-overlay');
+      const modal = document.getElementById('leave-alert-modal');
+      if (!overlay || !modal) return;
+
+      const style = state.leaveAlertStyle || 'glass';
+      const targetTime = state.targetLeaveTime || '18:30';
+      const arrivalTime = state.arrivalTime || '08:00';
+      let modeLabel = '自訂目標下班';
+      if (state.targetMode === 'normal') {
+        modeLabel = '正常下班時間';
+      } else if (state.targetMode === 'ot' && state.highlightedOt) {
+        modeLabel = `加班 ${state.highlightedOt} 小時`;
+      }
+
+      const styleOptions = [
+        { key: 'glass', label: '極光毛玻璃' },
+        { key: 'vibrant', label: '活力漸層' },
+        { key: 'alert', label: '醒目警示' },
+        { key: 'floating', label: '角落浮窗' }
+      ];
+
+      const switcherHtml = `
+        <div class="modal-preview-switcher">
+          <span style="font-size:0.7rem; color:var(--text-muted); margin-right:2px;">切換預覽樣式：</span>
+          ${styleOptions.map(opt => `
+            <button type="button" class="modal-style-pill ${style === opt.key ? 'active' : ''}" onclick="switchAlertStyleInModal('${opt.key}')">${opt.label}</button>
+          `).join('')}
+        </div>
+      `;
+
+      const actionsHtml = `
+        <div class="modal-actions">
+          <button type="button" class="btn-modal-primary" onclick="dismissLeaveAlertModal()">
+            ${isAlertPreviewMode ? '關閉預覽' : '我知道了，準備下班！'}
+          </button>
+          <button type="button" class="btn-modal-snooze" onclick="snoozeLeaveAlert(5)">5 分後再提醒</button>
+          <button type="button" class="btn-modal-snooze" onclick="snoozeLeaveAlert(10)">10 分後</button>
+        </div>
+      `;
+
+      const chipsHtml = `
+        <div class="modal-info-chips tabular-nums">
+          <span class="modal-chip">上班 ${arrivalTime}</span>
+          <span class="modal-chip">目標 ${targetTime}</span>
+          <span class="modal-chip" style="color:var(--emerald);">${modeLabel}</span>
+        </div>
+      `;
+
+      overlay.className = `leave-alert-overlay show ${style === 'floating' ? 'style-floating' : ''}`;
+      modal.className = `leave-alert-modal style-${style}`;
+
+      if (style === 'vibrant') {
+        modal.innerHTML = `
+          <div class="vibrant-banner">
+            <div class="vibrant-emoji-badge">🎉</div>
+            <h3 id="leave-alert-title" style="font-size:1.3rem; font-weight:800; letter-spacing:-0.01em;">辛苦了，可以下班啦！</h3>
+            <p style="font-size:0.82rem; opacity:0.92; margin-top:4px;">${isAlertPreviewMode ? '【樣式預覽】已到達設定的下班時間' : '已到達您設定的下班打卡時間'}</p>
+          </div>
+          <div class="vibrant-body">
+            ${chipsHtml}
+            ${actionsHtml}
+            ${switcherHtml}
+          </div>
+        `;
+      } else if (style === 'alert') {
+        modal.innerHTML = `
+          <div class="alert-accent-header">
+            <span class="alert-tag-high">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              TIME TO GO｜下班時間到
+            </span>
+            <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">${isAlertPreviewMode ? '樣式預覽' : '即時提醒'}</span>
+          </div>
+          <div style="text-align:center;">
+            <div class="alert-big-time tabular-nums">${targetTime}</div>
+            <h3 id="leave-alert-title" class="modal-title-lg">${modeLabel}已達標</h3>
+            <p class="modal-sub-text">別忘了收拾物品並完成下班打卡！</p>
+            ${chipsHtml}
+            ${actionsHtml}
+            ${switcherHtml}
+          </div>
+        `;
+      } else if (style === 'floating') {
+        modal.innerHTML = `
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:36px; height:36px; border-radius:10px; background:var(--emerald-soft); color:var(--emerald); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h3 id="leave-alert-title" style="font-size:0.95rem; font-weight:800; color:var(--text-main);">可以下班囉！(${targetTime})</h3>
+                <div style="font-size:0.75rem; color:var(--text-sub);">${modeLabel}｜上班 ${arrivalTime}${isAlertPreviewMode ? '（預覽）' : ''}</div>
+              </div>
+            </div>
+            <button type="button" onclick="dismissLeaveAlertModal()" style="border:none; background:transparent; color:var(--text-muted); cursor:pointer; font-size:1rem; line-height:1;" aria-label="關閉">✕</button>
+          </div>
+          ${actionsHtml}
+          ${switcherHtml}
+        `;
+      } else {
+        modal.innerHTML = `
+          <div class="glass-halo-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <h3 id="leave-alert-title" class="modal-title-lg">下班時間到啦！</h3>
+          <p class="modal-sub-text">${isAlertPreviewMode ? '【極光毛玻璃預覽】' : ''}今天辛苦了，別忘記打卡下班喔</p>
+          ${chipsHtml}
+          ${actionsHtml}
+          ${switcherHtml}
+        `;
+      }
+    }
+
+    function checkAndTriggerLeaveAlert(remainingSecs) {
+      if (!state.leaveAlertEnabled) {
+        prevRemainingSecs = remainingSecs;
+        return;
+      }
+
+      const nowMs = Date.now();
+      const todayKey = `${new Date().toDateString()}_${state.targetLeaveTime}_${state.targetMode}`;
+
+      if (alertSnoozeUntil && nowMs >= alertSnoozeUntil) {
+        alertSnoozeUntil = null;
+        triggerLeaveAlertModal();
+        prevRemainingSecs = remainingSecs;
+        return;
+      }
+
+      if (prevRemainingSecs !== null && prevRemainingSecs > 0 && remainingSecs <= 0) {
+        if (dismissedAlertKey !== todayKey && !isAlertModalOpen) {
+          triggerLeaveAlertModal();
+        }
+      }
+
+      prevRemainingSecs = remainingSecs;
+    }
 
     function renderAccumulatedCard() {
       const card = document.getElementById('accumulated-card');
@@ -3230,6 +4528,24 @@
       if (!box) return;
       const isDone = remainingSecs <= 0;
 
+      checkAndTriggerLeaveAlert(remainingSecs);
+
+      let modeLabel = '自訂目標下班';
+      if (state.targetMode === 'normal') {
+        modeLabel = '正常下班時間';
+      } else if (state.targetMode === 'ot' && state.highlightedOt) {
+        modeLabel = `加班 ${state.highlightedOt} 小時`;
+      }
+      lastPipData = {
+        targetTime: leaveInput,
+        arrivalTime: state.arrivalTime,
+        modeLabel,
+        remainingSecs,
+        progressPct: isDone ? 100 : progressPct,
+        isDone
+      };
+      syncPipWindowContent();
+
       if (state.countdownMode === 'compact') {
         if (!isDone) {
           box.innerHTML = `
@@ -3386,12 +4702,13 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove('show');
-      }, 2200);
+      }, 2400);
     }
 
     function renderAll() {
       renderRecentTimes();
       renderPreOtControls();
+      syncAlertControls();
       applySectionCollapse();
       applyLayout();
       renderSummaryAndTable();
@@ -3843,6 +5160,7 @@
       saveState();
       if (state.targetMode === 'ot') {
         syncTargetWithCurrentMode();
+        resetAlertRuntime();
       }
       updateSportsDeductionDisplay();
       renderSummaryAndTable();
@@ -4129,6 +5447,31 @@
       }
     }
 
+    // 背景不降速計時器 (Web Worker + visibilitychange)
+    function startBackgroundTicker() {
+      if (typeof Worker !== 'undefined' && typeof Blob !== 'undefined') {
+        try {
+          const workerCode = `
+            let timer = null;
+            self.onmessage = function(e) {
+              if (e.data === 'start') {
+                if (timer) clearInterval(timer);
+                timer = setInterval(() => self.postMessage('tick'), 1000);
+              }
+            };
+          `;
+          const blob = new Blob([workerCode], { type: 'application/javascript' });
+          const workerUrl = URL.createObjectURL(blob);
+          const clockWorker = new Worker(workerUrl);
+          clockWorker.onmessage = () => updateLiveClock();
+          clockWorker.postMessage('start');
+          URL.revokeObjectURL(workerUrl);
+          return;
+        } catch (e) {}
+      }
+      setInterval(updateLiveClock, 1000);
+    }
+
     window.onload = function () {
       loadState();
       applyTheme();
@@ -4200,13 +5543,25 @@
         }
       });
 
+      // 首次使用者互動時預先解鎖音效權限
+      const onFirstInteract = () => unlockAudioContext();
+      document.addEventListener('pointerdown', onFirstInteract, { once: true });
+      document.addEventListener('keydown', onFirstInteract, { once: true });
+
+      // 切回分頁時立即同步倒數與狀態
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          updateLiveClock();
+        }
+      });
+
       initBlockDragAndDrop();
       initColResizer();
       initCardResizers();
 
       renderAll();
       updateLiveClock();
-      setInterval(updateLiveClock, 1000);
+      startBackgroundTicker();
     };
   </script>
 </body>
